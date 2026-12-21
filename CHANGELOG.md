@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed (review, 21 Dec)
+- **The row details always belong to the row opened last**: an earlier row's details that came late replaced them. Signed out meanwhile, the page goes to sign in (a sign-in page could show inside the panel). Test: `node --test tests/js/detail.test.mjs`.
+
 ### Added (19 Dec): the first version
 - **One page for every report** the installed modules offer (foundation `Reporting\Report`, tag `reports`): `/reports` lists them by group; `/reports/{key}` shows one, laid out like a bank or Upwork's Transactions page: the title, up to 3 summary cards (the main one highlighted, with its button), the filters in one row (the dates, the report's selects, a search box), quick filters as chips (the report's own, and This month / This year / Last year), *Columns*, *Select download*, the filtered totals, the charts and the table.
 - **Dates in the viewer's own time zone**: This month, Last month, Last 30 days, Last 12 months (the default), This year, Last year, All time, or two typed dates.

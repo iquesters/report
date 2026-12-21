@@ -143,16 +143,23 @@
     else location.reload();
   }
 
+  // Only the row opened last is shown: an earlier one's details may come after it.
+  let opened = 0;
   async function openDetail(url) {
+    const turn = ++opened;
     const body = document.getElementById('report-detail-body');
     body.textContent = 'Loading…';
     window.bootstrap?.Offcanvas.getOrCreateInstance(document.getElementById('report-detail')).show();
     try {
       const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+      if (turn !== opened) return;
+      // Signed out: the page itself goes to sign in.
+      if (response.redirected || response.status === 401) return location.reload();
       if (!response.ok) throw new Error(String(response.status));
-      body.innerHTML = await response.text();
+      const html = await response.text();
+      if (turn === opened) body.innerHTML = html;
     } catch (error) {
-      body.textContent = 'The details could not be loaded. Try again.';
+      if (turn === opened) body.textContent = 'The details could not be loaded. Try again.';
     }
   }
 
