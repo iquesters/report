@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added (22 Dec): more tests
+- **Tests** for who may download which rows (members, several organisations, a super-admin without one, a hidden report), a download having every row in the order asked, and wrong addresses and columns.
+
+### Added (22 Dec): who downloaded a report
+- **Every download is in the activity log** (foundation `ActivityLog`: *Downloaded a report*), and one info line in the log: which report, how many rows, the dates, which filters were set and whether something was searched for. Never the search text or a filter's value. With one organisation chosen (or administered) the entry is that organisation's; over several at once it has none, only their count.
+
+### Added (22 Dec)
+- **Its tables are registered as entities** (ReportSeeder): whose record it is, which fields are personal (masked in the activity log, in a person's export), what each belongs to. The generic entity API may only read them, and only platform admins; nothing changes for the module's own pages. Run `report:seed`.
+
+### Changed (22 Dec): no JSON in saved column choices (team rule: a list gets its own table)
+- **The columns a person chose for a report are rows** (migration `2026_12_22_000001_report_preference_columns_table`): `report_preferences.columns` → `report_preference_columns` (position, column_key). `ReportPreference::$columns` reads and writes the list as before. Every choice is converted; `down()` puts the JSON back (checked on a copy of a database: same lists).
+
 ### Fixed (review, 21 Dec)
 - **The row details always belong to the row opened last**: an earlier row's details that came late replaced them. Signed out meanwhile, the page goes to sign in (a sign-in page could show inside the panel). Test: `node --test tests/js/detail.test.mjs`.
 

@@ -24,6 +24,8 @@ use Orchestra\Testbench\TestCase as Orchestra;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionServiceProvider;
 
+use function Orchestra\Testbench\load_migration_paths;
+
 #[WithMigration]
 abstract class TestCase extends Orchestra
 {
@@ -63,9 +65,10 @@ abstract class TestCase extends Orchestra
         $app->tag([SalesReport::class], Report::TAG);
     }
 
+    /** Only says where they are: the tables are built once a run, and each test's changes are undone (loadMigrationsFrom() rebuilt them for every test). */
     protected function defineDatabaseMigrations(): void
     {
-        $this->loadMigrationsFrom(__DIR__.'/database/migrations');
+        load_migration_paths($this->app, __DIR__.'/database/migrations');
     }
 
     protected function makeUser(?string $role = null): User

@@ -33,6 +33,16 @@ class ReportSeeder extends BaseSeeder
         ],
     ];
 
+    /**
+     * Its tables as entities (foundation's EntityDefinitions): whose record it is, which fields are
+     * personal (masked in logs, in the person's export), what it belongs to. Changed only by this
+     * module's own code: the generic entity API may only read them (platform admins).
+     */
+    protected array $entities = [
+        'report_preferences' => ['table_name' => 'report_preferences', 'fields' => [], 'person' => 'user_id', 'api_writes' => false],
+        'report_preference_columns' => ['table_name' => 'report_preference_columns', 'fields' => [], 'parent' => ['report_preferences', 'preference_id'], 'api_writes' => false],
+    ];
+
     protected array $permissions = [
         self::VIEW_PERMISSION,
     ];
