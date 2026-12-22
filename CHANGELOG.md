@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed (22 Dec): updating the database
+- **The conversion of chosen columns can run again after it stopped halfway** (`php artisan migrate`): nothing is lost and nothing is there twice.
+
 ### Added (22 Dec): more tests
 - **Tests** for who may download which rows (members, several organisations, a super-admin without one, a hidden report), a download having every row in the order asked, and wrong addresses and columns.
 

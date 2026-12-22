@@ -31,6 +31,8 @@ return new class extends Migration
         }
         $now = now();
         foreach (DB::table('report_preferences')->orderBy('id')->get(['id', 'columns']) as $preference) {
+            // Again after a stop halfway: its columns once.
+            DB::table('report_preference_columns')->where('preference_id', $preference->id)->delete();
             $keys = json_decode((string) $preference->columns, true);
             foreach (array_values(array_filter(is_array($keys) ? $keys : [], 'is_string')) as $position => $key) {
                 DB::table('report_preference_columns')->insert(['preference_id' => $preference->id, 'position' => $position, 'column_key' => mb_substr($key, 0, 64), 'created_at' => $now, 'updated_at' => $now]);
