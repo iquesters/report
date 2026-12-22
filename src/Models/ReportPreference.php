@@ -53,10 +53,12 @@ class ReportPreference extends Model
         }
         $columns = $this->pendingColumns;
         $this->pendingColumns = null;
-        $this->chosenColumns()->delete();
-        foreach ($columns as $position => $key) {
-            $this->chosenColumns()->create(['position' => $position, 'column_key' => $key]);
-        }
+        // Whole or not at all, and one at a time (two tabs saving at once).
+        $this->getConnection()->transaction(function () use ($columns) {
+            static::query()->whereKey($this->getKey())->lockForUpdate()->first();
+            $this->chosenColumns()->delete();
+            $this->chosenColumns()->createMany(array_map(fn (int $position, string $key) => ['position' => $position, 'column_key' => $key], array_keys($columns), $columns));
+        }, 3);
         $this->unsetRelation('chosenColumns');
     }
 }

@@ -2,8 +2,10 @@
 
 namespace Iquesters\Report\Tests\Feature;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Iquesters\Foundation\Testing\StopsMigrations;
+use Iquesters\Report\Models\ReportPreference;
 use Iquesters\Report\Tests\TestCase;
 
 /** The data conversions of 22 Dec run again after they stopped halfway: nothing lost, nothing twice. */
@@ -19,6 +21,21 @@ class StoppedMigrationsTest extends TestCase
 
         $this->stopAndRunAgain($migration, '/drop.*`columns`/');
         $this->assertSame(['who', 'date'], DB::table('report_preference_columns')->where('preference_id', $id)->orderBy('position')->pluck('column_key')->all());
+    }
+
+    public function test_a_choice_is_saved_whole_or_not_at_all(): void
+    {
+        $preference = ReportPreference::query()->create(['user_id' => $this->makeUser()->id, 'report' => 'demo', 'columns' => ['who', 'date']]);
+        $preference->update(['columns' => ['date', 'who', 'what']]);
+        $this->assertSame(['date', 'who', 'what'], $preference->fresh()->columns);
+
+        try {
+            // Too long for its column: the second one fails.
+            $preference->update(['columns' => ['who', str_repeat('x', 100)]]);
+            $this->fail('Saved a key that is too long.');
+        } catch (QueryException) {
+            $this->assertSame(['date', 'who', 'what'], $preference->fresh()->columns);
+        }
     }
 
     private function migration(string $name): object
