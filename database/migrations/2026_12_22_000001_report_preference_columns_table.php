@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Iquesters\Foundation\Database\SchemaHardening;
 
 /**
  * No JSON in report_preferences (team rule: a list gets its own table): the columns a person
@@ -41,12 +42,13 @@ return new class extends Migration
         Schema::table('report_preferences', fn (Blueprint $table) => $table->dropColumn('columns'));
     }
 
+    /** Can run again after it stopped halfway: the new columns and tables go only when the JSON is complete. */
     public function down(): void
     {
-        if (Schema::hasColumn('report_preferences', 'columns')) {
+        if (! Schema::hasTable('report_preference_columns')) {
             return;
         }
-        Schema::table('report_preferences', fn (Blueprint $table) => $table->json('columns')->nullable()->after('report'));
+        SchemaHardening::addColumns('report_preferences', fn (Blueprint $table) => $table->json('columns')->nullable()->after('report'));
         foreach (DB::table('report_preference_columns')->orderBy('preference_id')->orderBy('position')->get()->groupBy('preference_id') as $id => $rows) {
             DB::table('report_preferences')->where('id', $id)->update(['columns' => json_encode($rows->pluck('column_key')->values()->all())]);
         }

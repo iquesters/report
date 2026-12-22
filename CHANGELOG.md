@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Choosing columns in two tabs at once** no longer stops one of them with an error, and a choice is saved whole or not at all.
 
 ### Fixed (22 Dec): updating the database
-- **The conversion of chosen columns can run again after it stopped halfway** (`php artisan migrate`): nothing is lost and nothing is there twice.
+- **The conversion of chosen columns can run again after it stopped halfway** (`php artisan migrate`), and so can undoing it: nothing is lost and nothing is there twice.
 
 ### Added (22 Dec): more tests
 - **Tests** for who may download which rows (members, several organisations, a super-admin without one, a hidden report), a download having every row in the order asked, and wrong addresses and columns.

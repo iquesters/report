@@ -21,6 +21,10 @@ class StoppedMigrationsTest extends TestCase
 
         $this->stopAndRunAgain($migration, '/drop.*`columns`/');
         $this->assertSame(['who', 'date'], DB::table('report_preference_columns')->where('preference_id', $id)->orderBy('position')->pluck('column_key')->all());
+
+        $this->stopAndRunAgain($migration, '/^update `report_preferences`/', 'down');
+        $this->assertSame(['who', 'date'], json_decode(DB::table('report_preferences')->where('id', $id)->value('columns'), true));
+        $migration->up();
     }
 
     public function test_a_choice_is_saved_whole_or_not_at_all(): void
