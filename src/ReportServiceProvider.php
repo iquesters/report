@@ -2,6 +2,7 @@
 
 namespace Iquesters\Report;
 
+use Iquesters\Foundation\Activity\ActivityLog;
 use Iquesters\Foundation\Reporting\Report;
 use Iquesters\Foundation\System\Providers\BaseServiceProvider;
 use Iquesters\Report\Support\AccountData;
@@ -34,5 +35,8 @@ class ReportServiceProvider extends BaseServiceProvider
 
         // Deleting or merging accounts: a person's chosen columns go, or move.
         AccountData::register();
+
+        // Its actions in the activity log, in words (foundation ActivityLog).
+        ActivityLog::actions('report', ['downloaded' => 'Downloaded a report']);
     }
 }

@@ -221,7 +221,7 @@ class ReportTest extends TestCase
         $keep($to, 'a', ['kept']);
 
         AccountLifecycle::move($from->id, $to->id);
-        $this->assertSame(['a' => ['kept'], 'b' => ['moved']], ReportPreference::where('user_id', $to->id)->orderBy('report')->pluck('columns', 'report')->all());
+        $this->assertSame(['a' => ['kept'], 'b' => ['moved']], ReportPreference::where('user_id', $to->id)->orderBy('report')->get()->mapWithKeys(fn ($p) => [$p->report => $p->columns])->all());
         $this->assertSame(0, ReportPreference::where('user_id', $from->id)->count());
         AccountLifecycle::erase($to->id);
         $this->assertSame(0, ReportPreference::count());

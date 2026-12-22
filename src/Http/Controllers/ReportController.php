@@ -7,9 +7,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
+use Iquesters\Foundation\Activity\ActivityLog;
 use Iquesters\Foundation\Reporting\Report;
 use Iquesters\Foundation\Reporting\ReportScope;
 use Iquesters\Foundation\Support\LocalTime;
+use Iquesters\Foundation\System\Traits\Loggable;
 use Iquesters\Report\Support\Cells;
 use Iquesters\Report\Support\ColumnChoice;
 use Iquesters\Report\Support\ReportInput;
@@ -20,6 +22,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** One page for every report a module offers (foundation Reporting\Report). */
 class ReportController extends Controller
 {
+    use Loggable;
+
     public function __construct(private readonly Reports $reports) {}
 
     public function index(): View
@@ -70,6 +74,7 @@ class ReportController extends Controller
             ? array_keys($columns)
             : ColumnChoice::for($report, $columns, (int) $request->user()->getAuthIdentifier());
         $run = new ReportRun($report, $scope, $input, $columns, $filters);
+        $this->recordDownload($report, $scope, $input, $run->count());
 
         return response()->streamDownload(function () use ($run, $keys, $columns) {
             $out = fopen('php://output', 'w');
@@ -90,6 +95,29 @@ class ReportController extends Controller
         ColumnChoice::save($report, $report->columns(ReportScope::for($request->user())), (int) $request->user()->getAuthIdentifier(), $data['columns']);
 
         return response()->json(['success' => true]);
+    }
+
+    /**
+     * Who downloaded what, in the activity log: before the file starts, so that a download
+     * stopped halfway is known too. Never the search text (it can be someone's name) nor what
+     * a filter was set to, only which filters.
+     */
+    private function recordDownload(Report $report, ReportScope $scope, ReportInput $input, int $rows): void
+    {
+        $details = [
+            'report' => $report->key(),
+            'rows' => $rows,
+            'range' => $input->range,
+            'from' => $input->from?->format('Y-m-d'),
+            'to' => $input->to?->format('Y-m-d'),
+            'filters' => array_keys($input->filters) ?: null,
+            'searched' => $input->search !== '' ? true : null,
+            'organisations' => count($scope->organisationIds),
+        ];
+        // Several organisations at once: the entry is of none of them.
+        $organisationId = count($scope->organisationIds) === 1 ? $scope->organisationIds[0] : null;
+        ActivityLog::record('report.downloaded', null, $details, $organisationId);
+        static::logInfo('Report downloaded', array_filter($details, fn ($value) => $value !== null) + ['organisation_id' => $organisationId, 'by' => auth()->id()]);
     }
 
     private function report(Request $request, string $key): Report
