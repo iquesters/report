@@ -25,17 +25,20 @@ final class ColumnChoice
      *
      * @param  array<string, array<string, mixed>>  $columns
      * @param  array<int, mixed>  $chosen
+     * @return array<int, string> the columns shown from now on
      */
-    public static function save(Report $report, array $columns, int $userId, array $chosen): void
+    public static function save(Report $report, array $columns, int $userId, array $chosen): array
     {
         $chosen = self::known($chosen, $columns);
         $where = ['user_id' => $userId, 'report' => $report->key()];
         if ($chosen === [] || $chosen === self::defaults($columns)) {
             ReportPreference::query()->where($where)->delete();
 
-            return;
+            return self::defaults($columns);
         }
         ReportPreference::query()->updateOrCreate($where, ['columns' => $chosen]);
+
+        return $chosen;
     }
 
     /**

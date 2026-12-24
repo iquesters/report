@@ -8,7 +8,7 @@
 4. **Filtered totals** add up only what you filtered.
 5. **Charts**: point at a line, bar or part of a donut to see its number. *Show as a table* shows the numbers instead.
 6. **The table**: click a column's name to sort by it (again: the other way). *Next* and *Previous* go through the pages. Click a row to see its details on the right.
-7. **Columns**: tick the ones you want, move them up or down, *Save*. Only you see your choice; *Use the default* goes back.
+7. **Columns**: tick the ones you want, move them up or down, *Save*. Only you see your choice; *Use the default* goes back. Some columns bring their own filter (e.g. *Year of passing*): it appears when you tick the column.
 8. **Select download**: a CSV file for Excel or Google Sheets (the columns shown, or every column), with your filters. *Print or save as PDF* prints the report without the menus.
 
 The address of the page holds your filters: copy it to send the same view to another admin of your organisation.

@@ -63,9 +63,11 @@
         <input type="hidden" name="dir" value="{{ $input->sort ? $input->direction : '' }}">
 
         @foreach ($filters as $name => $filter)
-            <div class="rp-field">
+            {{-- One of a column to choose: there with the column, or while it filters. --}}
+            @php $away = isset($filter['column']) && ! in_array($filter['column'], $shown, true) && ! isset($input->filters[$name]); @endphp
+            <div class="rp-field" @if ($away) hidden @endif>
                 <label class="rp-label" for="report-filter-{{ $name }}">{{ $filter['label'] }}</label>
-                <select class="rp-input" id="report-filter-{{ $name }}" name="f[{{ $name }}]" data-filter="{{ $name }}">
+                <select class="rp-input" id="report-filter-{{ $name }}" name="f[{{ $name }}]" data-filter="{{ $name }}" @isset($filter['column']) data-column="{{ $filter['column'] }}" @endisset>
                     <option value="">{{ $filter['all'] }}</option>
                     @foreach ($filter['options'] as $value => $label)
                         <option value="{{ $value }}" @selected(($input->filters[$name] ?? null) === (string) $value)>{{ $label }}</option>

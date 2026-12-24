@@ -108,6 +108,35 @@ class ReportTest extends TestCase
         $this->assertSame(['250.50', '100.00', '50.00'], $this->reportRun($club, ['sort' => 'amount'])->rows()->pluck('col_amount')->all());
     }
 
+    public function test_a_columns_filter_is_there_with_the_column_or_while_it_filters(): void
+    {
+        $report = new class extends SalesReport
+        {
+            public function key(): string
+            {
+                return 'kinds';
+            }
+
+            public function filters(ReportScope $scope): array
+            {
+                return parent::filters($scope) + ['kind' => ['label' => 'Its kind', 'all' => 'All', 'sql' => 'test_sales.kind', 'options' => ['book' => 'Book', 'pen' => 'Pen'], 'column' => 'kind']];
+            }
+        };
+        $this->app->instance('kinds-report', $report);
+        $this->app->tag(['kinds-report'], Report::TAG);
+        $club = $this->makeOrganisation();
+        $this->sale($club, 100);
+        $this->sale($club, 7, buyer: 'Bimal Das', kind: 'pen');
+        $this->actingAs($this->memberOf($club, 'admin'));
+        $field = fn (string $url) => preg_match('/<div class="rp-field"([^>]*)>\s*<label[^>]*for="report-filter-kind"/', $this->get($url)->assertOk()->getContent(), $m) ? trim($m[1]) : 'none';
+
+        $this->assertSame('hidden', $field('/reports/kinds'), 'the column is not shown at first');
+        $this->assertSame('', $field('/reports/kinds?f[kind]=pen'), 'a shared address filters: it is seen');
+        $this->get('/reports/kinds?f[kind]=pen')->assertSee('Bimal Das')->assertDontSee('Asha Rao');
+        $this->putJson('/reports/kinds/columns', ['columns' => ['buyer', 'kind']])->assertOk();
+        $this->assertSame('', $field('/reports/kinds'));
+    }
+
     public function test_dates_are_days_where_the_viewer_is(): void
     {
         $club = $this->makeOrganisation();
@@ -183,7 +212,7 @@ class ReportTest extends TestCase
         $club = $this->makeOrganisation();
         $this->sale($club, 100);
         $admin = $this->memberOf($club, 'admin');
-        $this->actingAs($admin)->putJson('/reports/test-sales/columns', ['columns' => ['amount', 'kind', 'password', 'amount']])->assertOk();
+        $this->actingAs($admin)->putJson('/reports/test-sales/columns', ['columns' => ['amount', 'kind', 'password', 'amount']])->assertOk()->assertJsonPath('columns', ['amount', 'kind']);
         $this->assertSame(['amount', 'kind'], ReportPreference::firstOrFail()->columns);
         $this->assertSame("Amount,Kind\n100.00,book\n", $this->csv('/reports/test-sales/download'));
         $this->assertSame("Date,Buyer,Kind,Status,Amount\n", strtok($this->csv('/reports/test-sales/download?columns=all'), "\n")."\n");
@@ -191,7 +220,7 @@ class ReportTest extends TestCase
         // Someone else's stay as they were; none chosen: the report's own again.
         $this->actingAs($this->memberOf($club, 'admin'));
         $this->assertStringStartsWith("Date,Buyer,Status,Amount\n", $this->csv('/reports/test-sales/download'));
-        $this->actingAs($admin)->putJson('/reports/test-sales/columns', ['columns' => []])->assertOk();
+        $this->actingAs($admin)->putJson('/reports/test-sales/columns', ['columns' => []])->assertOk()->assertJsonPath('columns.0', 'date');
         $this->assertSame(0, ReportPreference::count());
         $this->putJson('/reports/test-sales/columns', [])->assertUnprocessable();
     }
