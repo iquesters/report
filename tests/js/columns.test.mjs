@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 
 /** Saves the ticked columns, or "Use the default" (null); the server answers with the ones shown now. */
-async function save(address, ticked, shown) {
+async function save(address, ticked, shown, before = ['date', 'kind', 'year']) {
     const elements = {};
     const loaded = [];
     const pushed = [];
@@ -17,6 +17,7 @@ async function save(address, ticked, shown) {
     const filters = [{ dataset: { column: 'kind', filter: 'kind' } }, { dataset: { column: 'year', filter: 'year' } }];
     const get = (id) => (elements[id] ??= { ...element(), querySelectorAll: (selector) => (selector === '[data-column]' ? filters : []) });
     get('report').dataset.columnsUrl = '/columns';
+    get('report-results').querySelector = (selector) => (selector === '[data-state]' ? { dataset: { shown: JSON.stringify(before), filters: '{}' } } : null);
     runInContext(readFileSync(new URL('../../public/js/report.js', import.meta.url), 'utf8'), createContext({
         window: { addEventListener() {}, getSelection: () => '' }, location, URL, URLSearchParams, FormData: class { entries() { return []; } [Symbol.iterator]() { return [][Symbol.iterator](); } }, console,
         history: { pushState: (state, title, url) => pushed.push(String(url)) },
@@ -44,6 +45,10 @@ test('a column taken away takes its filter with it', async () => {
 
 test('"Use the default" keeps the filter of a default column', async () => {
     assert.deepEqual(await save(both, null, ['date', 'kind']), { filters: ['f[kind]'], pushed: 1 });
+});
+
+test('a filter from a shared address stays when its column was not shown before', async () => {
+    assert.deepEqual(await save(both, ['date', 'kind'], ['date', 'kind'], ['date']), { filters: ['f[kind]', 'f[year]'], pushed: 0 });
 });
 
 test('the same address again is no new step for Back', async () => {

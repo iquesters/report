@@ -146,10 +146,12 @@
     });
     if (!response.ok) return location.reload();
     // A column taken away takes its filter with it ("Use the default": the default ones stay).
+    // A filter whose column wasn't shown before (from a shared address) stays.
+    const before = JSON.parse(results.querySelector('[data-state]')?.dataset.shown || '[]');
     const { columns: shown } = await response.json();
     const url = new URL(location.href);
     form.querySelectorAll('[data-column]').forEach((select) => {
-      if (!shown.includes(select.dataset.column)) url.searchParams.delete(`f[${select.dataset.filter}]`);
+      if (before.includes(select.dataset.column) && !shown.includes(select.dataset.column)) url.searchParams.delete(`f[${select.dataset.filter}]`);
     });
     load(url.toString(), { push: url.toString() !== location.href });
   }
