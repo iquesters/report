@@ -20,7 +20,7 @@
 <div data-state hidden
      data-range="{{ $custom ? '' : $input->range }}" data-range-label="{{ $rangeLabel }}"
      data-from="{{ $custom ? $input->from?->format('Y-m-d') : '' }}" data-to="{{ $custom ? $input->to?->format('Y-m-d') : '' }}"
-     data-filters="{{ json_encode((object) $input->filters) }}"
+     data-filters="{{ json_encode((object) $input->filters) }}" data-shown="{{ json_encode($shown) }}"
      data-search="{{ $input->search }}" data-sort="{{ $input->sort }}" data-dir="{{ $input->sort ? $input->direction : '' }}"></div>
 
 <div class="rp-bar">

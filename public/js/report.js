@@ -47,7 +47,12 @@
   function fillForm() {
     const now = results.querySelector('[data-state]').dataset;
     const filters = JSON.parse(now.filters || '{}');
-    form.querySelectorAll('[data-filter]').forEach((select) => { select.value = filters[select.dataset.filter] || ''; });
+    const shown = JSON.parse(now.shown || '[]');
+    form.querySelectorAll('[data-filter]').forEach((select) => {
+      select.value = filters[select.dataset.filter] || '';
+      // One of a column to choose: there with the column, or while it filters.
+      if (select.dataset.column) select.closest('.rp-field').hidden = !shown.includes(select.dataset.column) && !select.value;
+    });
     ['range', 'from', 'to', 'sort', 'dir'].forEach((name) => { form.elements[name].value = now[name] || ''; });
     if (form.elements.q && document.activeElement !== form.elements.q) form.elements.q.value = now.search || '';
     document.getElementById('report-dates').textContent = now.rangeLabel;
@@ -139,8 +144,13 @@
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
       body: JSON.stringify({ columns }),
     });
-    if (response.ok) load(location.href, { push: false });
-    else location.reload();
+    if (!response.ok) return location.reload();
+    // A column taken away takes its filter with it.
+    const url = new URL(location.href);
+    form.querySelectorAll('[data-column]').forEach((select) => {
+      if (!columns.includes(select.dataset.column)) url.searchParams.delete(`f[${select.dataset.filter}]`);
+    });
+    load(url.toString());
   }
 
   // Only the row opened last is shown: an earlier one's details may come after it.
