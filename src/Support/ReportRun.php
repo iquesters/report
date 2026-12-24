@@ -164,7 +164,8 @@ final class ReportRun
     private function ordered(Builder $query): Builder
     {
         if ($this->input->sort !== null) {
-            $query->orderByRaw($this->columns[$this->input->sort]['sql'].' '.$this->input->direction);
+            $column = $this->columns[$this->input->sort];
+            $query->orderByRaw(($column['sort'] ?? $column['sql']).' '.$this->input->direction);
         }
         $query->orderByRaw($this->report->dateColumn().' desc');
 

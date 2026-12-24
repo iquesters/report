@@ -145,12 +145,13 @@
       body: JSON.stringify({ columns }),
     });
     if (!response.ok) return location.reload();
-    // A column taken away takes its filter with it.
+    // A column taken away takes its filter with it ("Use the default": the default ones stay).
+    const { columns: shown } = await response.json();
     const url = new URL(location.href);
     form.querySelectorAll('[data-column]').forEach((select) => {
-      if (!columns.includes(select.dataset.column)) url.searchParams.delete(`f[${select.dataset.filter}]`);
+      if (!shown.includes(select.dataset.column)) url.searchParams.delete(`f[${select.dataset.filter}]`);
     });
-    load(url.toString());
+    load(url.toString(), { push: url.toString() !== location.href });
   }
 
   // Only the row opened last is shown: an earlier one's details may come after it.

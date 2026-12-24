@@ -42,7 +42,7 @@ class SalesReport extends Report
 
 | Method | What it gives |
 |---|---|
-| `columns()` | key => `label`, `type` (text, number, money, date, datetime, status), `sql`, `default` (shown at first; true), `sortable` (true), `search` (found by the search box), `options` for a status: value => [label, tone]; tones `good`, `wait`, `bad`, `off`, `plain` |
+| `columns()` | key => `label`, `type` (text, number, money, date, datetime, status), `sql`, `default` (shown at first; true), `sortable` (true), `sort` (SQL to sort by, when it isn't `sql`), `search` (found by the search box), `options` for a status: value => [label, tone]; tones `good`, `wait`, `bad`, `off`, `plain` |
 | `filters()` | key => `label`, `all` (the "everything" choice), `sql`, `options` value => label. Build options from `$scope` only: a value that isn't one of them is ignored. `column` (a key of `columns()`): the filter is there only while that column is shown, for reports with many of them |
 | `quickFilters()` | `[['label' => 'Paid', 'set' => ['status' => 'paid']]]` (keys of `filters()`) |
 | `totals()` | key => `label`, `type` (money, number), `sql` (an aggregate, e.g. `COALESCE(SUM(...), 0)`); `hidden` => true to use it only in a chart |

@@ -212,7 +212,7 @@ class ReportTest extends TestCase
         $club = $this->makeOrganisation();
         $this->sale($club, 100);
         $admin = $this->memberOf($club, 'admin');
-        $this->actingAs($admin)->putJson('/reports/test-sales/columns', ['columns' => ['amount', 'kind', 'password', 'amount']])->assertOk();
+        $this->actingAs($admin)->putJson('/reports/test-sales/columns', ['columns' => ['amount', 'kind', 'password', 'amount']])->assertOk()->assertJsonPath('columns', ['amount', 'kind']);
         $this->assertSame(['amount', 'kind'], ReportPreference::firstOrFail()->columns);
         $this->assertSame("Amount,Kind\n100.00,book\n", $this->csv('/reports/test-sales/download'));
         $this->assertSame("Date,Buyer,Kind,Status,Amount\n", strtok($this->csv('/reports/test-sales/download?columns=all'), "\n")."\n");
@@ -220,7 +220,7 @@ class ReportTest extends TestCase
         // Someone else's stay as they were; none chosen: the report's own again.
         $this->actingAs($this->memberOf($club, 'admin'));
         $this->assertStringStartsWith("Date,Buyer,Status,Amount\n", $this->csv('/reports/test-sales/download'));
-        $this->actingAs($admin)->putJson('/reports/test-sales/columns', ['columns' => []])->assertOk();
+        $this->actingAs($admin)->putJson('/reports/test-sales/columns', ['columns' => []])->assertOk()->assertJsonPath('columns.0', 'date');
         $this->assertSame(0, ReportPreference::count());
         $this->putJson('/reports/test-sales/columns', [])->assertUnprocessable();
     }

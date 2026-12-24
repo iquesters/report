@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added (24 Dec): filters that come with a column
 - **A report's filter can belong to a column** (`'column' => key` in `filters()`): it is there only while that column is shown (or while it filters, e.g. from a shared address). Taking the column away takes its filter off.
+- **A column can sort by something else than it shows** (`'sort' => SQL` in `columns()`), e.g. a number kept as text.
 
 ### Fixed (22 Dec): chosen columns
 - **Choosing columns in two tabs at once** no longer stops one of them with an error, and a choice is saved whole or not at all.

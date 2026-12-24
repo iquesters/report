@@ -92,9 +92,9 @@ class ReportController extends Controller
     {
         $report = $this->report($request, $key);
         $data = $request->validate(['columns' => ['present', 'array', 'max:100'], 'columns.*' => ['string', 'max:64']]);
-        ColumnChoice::save($report, $report->columns(ReportScope::for($request->user())), (int) $request->user()->getAuthIdentifier(), $data['columns']);
+        $shown = ColumnChoice::save($report, $report->columns(ReportScope::for($request->user())), (int) $request->user()->getAuthIdentifier(), $data['columns']);
 
-        return response()->json(['success' => true]);
+        return response()->json(['success' => true, 'columns' => $shown]);
     }
 
     /**
